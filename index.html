@@ -188,6 +188,27 @@ nav b .brandCV:is(:hover,:focus-visible){color:#435df1;text-decoration:underline
 @media(max-width:920px){#files0>a{grid-template-columns:1fr}#files0>a>:is(strong,p,ul){grid-column:1}}
 header>img{mix-blend-mode:normal;mask-image:none;filter:drop-shadow(0 10px 13px #315cb22e);z-index:1;max-height:86%;object-fit:contain}header:not(.loaded) #stage{pointer-events:none}header #credit{z-index:2}nav{font-variant-emoji:text}
 @media(max-width:750px){header>img{top:auto;bottom:55px;width:92%;right:4%;height:48%}}
+#story .contribution{margin:1.2rem 0 0;padding:16px 20px;background:#eef2ff;border-left:3px solid #4360ee;color:#182b59;font:16px/1.75 Arial,"Microsoft YaHei",sans-serif;text-align:left;grid-column:1/-1}
+.contribution ul{margin:.3em 0 0;padding-left:1.2em}
+#practice{max-width:1220px;margin:48px auto 18px;border-top:1px solid #bdc9e8;padding-top:22px;color:#162956}
+#practice h3{font-size:22px;margin:0 0 16px}
+.mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}
+.mosaic button{text-align:left;min-width:0;color:inherit}
+.mosaic img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:white;border-radius:10px;border:1px solid #d6def1;transition:transform .2s}
+.mosaic button:hover img{transform:translateY(-4px)}
+.mosaic strong,.mosaic small{display:block;font: bold 15px/1.5 Arial;margin-top:7px}
+.mosaic small{font:13px Arial;color:#455a88;margin-top:2px}
+#practiceView{background:#fafbff;color:#182a56;border:0;padding:20px;border-radius:18px;width:min(92vw,790px);max-height:92dvh;font:16px/1.6 Arial}
+#practiceView::backdrop{background:#061534aa}
+#practiceView>div:not(.studyFrame){display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#practiceView h3,#practiceView p{margin:0}
+#practiceView button{color:#284dce;padding:8px;white-space:nowrap}
+#practiceView span{font-size:14px;text-align:center}
+.studyFrame{height:52dvh;overflow:auto;background:#edf1fa}
+.studyFrame>*{display:block;width:100%;height:100%;object-fit:contain}
+.studyFrame img{cursor:zoom-in}.studyFrame img.magnify{width:auto;height:auto;max-width:none;cursor:zoom-out}
+@media(max-width:940px){.mosaic{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}#practiceView{padding:14px}#practiceView h3{font-size:16px}.studyFrame{height:44dvh}}
 </style><nav><b><button onclick="location.href='art/media2.pdf?v=357'" class="brandCV" type="button" title="浏览简历" aria-label="浏览简历" aria-haspopup="dialog"><i>✳︎</i> 浏览简历</button></b><a href="#work">作品</a><a href="#about">关于我 ↗︎</a></nav>
 <header><svg viewBox="0 0 600 430"><g transform="rotate(-24 300 210)" fill="none" stroke="#c7bdff" opacity=".65"><ellipse cx="300" cy="210" rx="313" ry="115"/><circle cx="300" cy="95" r="6" fill="#ddff73"/></g><path fill="#ddff73" d="M491 40q0 27 24 27-24 0-24 27 0-27-24-27 24 0 24-27"/></svg><img src="octopus.webp" fetchpriority="high" alt="白蓝渐变的章鱼数字雕刻"><small>SELECTED WORKS　 /　 2024–26</small><h1>ZOU<br><em>Tong</em><i>.</i></h1><p>邹彤　Unity UGUI · 游戏 UI · 交互设计</p><a href="#work">浏览作品　↓</a> <a class="pdf" download="邹彤-Unity-UGUI-简历.pdf" href="art/media2.pdf?v=357">下载简历 ↓</a><button id="credit" onclick="show(5)">↻　旋转章鱼　/　3D</button></header>
 <section id="work"><div class="row"><h2>精选作品 <i>✳︎</i></h2><div class="tags" id="filter"></div></div><div id="grid"></div></section>
@@ -317,15 +338,35 @@ story.id='story';story.hidden=true;document.body.append(story)
 const galleryLight=document.createElement('dialog');galleryLight.id='light';galleryLight.innerHTML='<button aria-label="关闭大图" onclick="this.parentNode.close()">关闭 ✕</button><img alt="">';document.body.append(galleryLight)
 history.scrollRestoration='manual';let scrollHome=0
 function backHome(){if(history.state?.casePage)history.back();else{location.hash='work'}}
-function groupStep(i,d=1){let n=(i+d+projects.length)%projects.length;return n===8?n+d:n}
-function groupNo(i){return i>8?i:i+1}
-function routeCase(){contentsObserver?.disconnect();story.querySelector('video')?.pause();
+const portfolioOrder=[14,15,16,0,1,2,3,12,4,5]
+const duties={
+0:['设计首页的三个墨圈入口，绘制功能图标并梳理操作流程。','在 Unity 中排布界面，串联狮头旋转、五种配色切换与动作展示。'],
+1:['独立设计启动页、主控台、登台献艺、木偶档案、戏班图鉴和观众信箱，统一返回按钮、三态按钮与标签切换。','用 Unity UGUI 实现选戏、线规点击与拖拽、木偶动作反馈、脸谱解锁和本机留言滚动。'],
+2:['在 Figma 中设计首页概览、会议详情和行动事项三屏。','把会议摘要和待办入口放在同一条操作路径上，区分未完成和已完成状态。'],
+3:['用即时设计完成低保真线框与高保真界面，整理底部工具栏和选中状态。','串联登录、素材浏览、拍摄与照片编辑，制作可点击原型。'],
+4:['绘制角色三视图，确定发髻轮廓、服装比例和书卷、竹叶纹饰。','用 ZBrush 完成建模、衣褶雕刻和纹理制作，整理多角度展示图。'],
+5:['用 ZBrush 雕刻头部、触腕与吸盘，调整八条触腕的弯曲方向和遮挡关系。','制作蓝白渐变材质，从正面、侧面和腹面检查造型。'],
+8:['粤绣网页　用 Photoshop 和即时设计完成长页布局、配色和图形绘制。','电商界面　按浏览、购买和订单查询拆分页面，安排商品信息与操作按钮。'],
+12:['在 After Effects 中制作待机、悬停和按下三种状态，调整缩放、发光与回弹的关键帧。'],
+14:['对 AI 出图进行修型，调整角色轮廓、服饰和道具细节，统一系列风格。','参与角色头像适配与短动作方案探索。'],
+15:['按用途梳理图标命名，检查不同尺寸下的轮廓、层级和辨识度。','整理切图，与开发对接资源命名和界面适配。'],
+16:['制作按钮三态组件，梳理状态机切换与点击反馈。','比较不同底纹下的文字辨识度，调整留白并适配多种分辨率。']}
+function roleBlock(id){
+ const el=document.createElement('div');el.className='contribution'
+ el.innerHTML='<b>我做了什么</b><ul>'+duties[id].map(x=>'<li>'+x+'</li>').join('')+'</ul>';return el
+}
+function groupStep(i,d=1){return portfolioOrder[(portfolioOrder.indexOf(i)+d+portfolioOrder.length)%portfolioOrder.length]}
+function groupNo(i){return portfolioOrder.indexOf(i)+1}
+
+function routeCase(){if(practiceDialog.open)practiceDialog.close();contentsObserver?.disconnect();story.querySelector('video')?.pause();
 let m=location.hash.match(/^#project-(\d+)$/),i=m?Number(m[1])-1:-1
+const study=studies.find(item=>item[0]===i)
+if(study){story.hidden=true;document.body.classList.remove('reading');wall.hidden=false;wall.scrollIntoView();openPractice(study);return}
 const fromYue=i===8;if(fromYue)i=3; if(!projects[i]){if(!story.hidden){story.hidden=true;document.body.classList.remove('reading');window.scrollTo({top:scrollHome,behavior:'instant'})}return}
 if(story.hidden)scrollHome=scrollY
 current=i;let [title,group,tools,intro,...pics]=projects[i];if(i===3)pics.push(...projects[8].slice(4))
 story.hidden=false;document.body.classList.add('reading')
-story.innerHTML='<div class="bar"><button onclick="backHome()">← 作品目录</button><small>'+String(groupNo(i)).padStart(2,'0')+' / '+(projects.length-1)+'</small><button onclick="show(groupStep(current))">下一件 ↗︎</button></div><div class="intro"><small>'+group+'　/　'+tools+'</small><h2>'+title+'</h2><p>'+intro+'</p></div><div id="toc"></div><div id="plates"></div><div class="end"><button onclick="backHome()">← 返回作品</button><button onclick="show(groupStep(current))">下一件 · '+projects[groupStep(i)][0]+' ↗︎</button></div>'
+story.innerHTML='<div class="bar"><button onclick="backHome()">← 作品目录</button><small>'+String(groupNo(i)).padStart(2,'0')+' / '+(portfolioOrder.length)+'</small><button onclick="show(groupStep(current))">下一件 ↗︎</button></div><div class="intro"><small>'+group+'　/　'+tools+'</small><h2>'+title+'</h2><p>'+intro+'</p></div><div id="toc"></div><div id="plates"></div><div class="end"><button onclick="backHome()">← 返回作品</button><button onclick="show(groupStep(current))">下一件 · '+projects[groupStep(i)][0]+' ↗︎</button></div>'
 if(pics[0]?.[0]==='dashboard'){
 const demo=document.createElement('div')
 demo.className='meeting'
@@ -343,10 +384,11 @@ displayStep(0);story.querySelector('.intro').after(demo)
 
 if(i===5)story.querySelector('.intro').insertAdjacentHTML('beforeend','<button class="try" onclick="open3()">↻　打开三维模型</button>')
 if(title==='按钮动效')story.querySelector('.intro').insertAdjacentHTML('beforeend','<div class="demo"><button onclick="this.animate([{transform:\'scale(.85)\'},{transform:\'scale(1.18)\'},{transform:\'scale(1)\'}],450)">Play Now</button><small>网页交互演示 · 悬停或按下按钮</small></div>')
+const lightKeys=new Set(['lion','mask','history','play','colors','dashboard','meeting','actions','ipViews','ipClay','faceRoute','face','yue','shop','unity'])
 pics.forEach(([key,label],j)=>{
 let block=document.createElement('article'),jump=document.createElement('button')
 jump.textContent=label;jump.onclick=()=>block.scrollIntoView({block:'start'});story.querySelector('#toc').append(jump)
-block.innerHTML='<div><small>0'+(j+1)+' / 0'+pics.length+'</small><h3>'+label+'</h3><p>'+(notes[key]||'')+'</p><button class="expand">放大查看 ↗︎</button></div><button class="plate"><img alt="'+label+'" src="'+images[key]+'"></button>'
+block.innerHTML='<div><small>0'+(j+1)+' / 0'+pics.length+'</small><h3>'+label+'</h3><p>'+(notes[key]||'')+'</p><button class="expand">放大查看 ↗︎</button></div><button class="plate"><img loading="lazy" decoding="async" alt="'+label+'" src="'+(lightKeys.has(key)?'thumbs/'+key+'.webp':images[key])+'"></button>'
 block.querySelectorAll('button').forEach(b=>b.onclick=()=>{let img=galleryLight.querySelector('img');img.src=images[key];img.alt=label;img.onclick=()=>img.classList.toggle('native');img.className='';galleryLight.showModal();galleryLight.scrollTop=0})
 if(i===3&&key==='yue'){
 const sub=document.createElement('div');sub.className='intro groupIntro'
@@ -363,7 +405,7 @@ compare.querySelector('input').oninput=e=>b.style.clipPath='inset(0 '+(100-e.tar
 story.querySelector('#plates').prepend(compare)
 }
 
-decorate(i);if(fromYue)story.querySelector('.groupIntro').scrollIntoView({behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'})
+decorate(i);story.querySelector('.intro').append(roleBlock(i));if(i===3)story.querySelector('.groupIntro').append(roleBlock(8));if(fromYue)story.querySelector('.groupIntro').scrollIntoView({behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'})
 }
 show=i=>{if(i===current&&!story.hidden)return;history[story.hidden?'pushState':'replaceState']({casePage:true},'','#project-'+(i+1));routeCase()}
 window.addEventListener('popstate',routeCase)
@@ -381,7 +423,7 @@ const collections=[
 ['按钮设计','同一个操作，六种底纹','「确认投放」保持了青色圆角轮廓和居中的白色文字。对比不同密度的网点、海星和标志，可以观察装饰与文字之间的留白。',[
 ['半调网点与海星',[0,1,2]],['标志与渐变',[3,4,5]]]]]
 const galleryStart=projects.length
-for(const [title,sub,desc] of collections)projects.push(['海洋互动 · '+title,'海洋互动','UI 设计实习 / AI 辅助制作',desc])
+for(const [title,sub,desc] of collections)projects.push(['海洋互动 · '+title,'海洋互动','UI 设计实习',desc])
 const skins=[41,38,28,7,10,22,15,13]
 const eyes={16:[],17:[],13:[],
 41:[[151,227,17.7,30,22],[236,239,27.7,33,12]],
@@ -470,7 +512,7 @@ document.querySelector('footer').prepend(buddy(7,'bye'))
 
 
 const ocean=document.createElement('div');ocean.id='ocean'
-ocean.innerHTML='<div class="oTitle"><div><small>INTERNSHIP　/　2026.09 — 12</small><h2>实习项目·海洋互动 <i>✳︎</i></h2></div><p>深圳海洋互动科技有限公司 · 休闲游戏项目　·　UI 设计实习生<br>AI 出图后的修型与风格统一、图标规范与命名、按钮三态与状态机、多分辨率适配、和开发的切图对接。</p></div><div class="folders"></div>'
+ocean.innerHTML='<div class="oTitle"><div><small>INTERNSHIP　/　2026.09 — 12</small><h2>实习项目·海洋互动 <i>✳︎</i></h2></div><p>深圳海洋互动科技有限公司 · 休闲游戏项目　·　UI 设计实习生<br>角色修型与风格统一、切图与命名规范、多分辨率适配。</p></div><div class="folders"></div>'
 document.querySelector('#work').prepend(ocean)
 document.querySelector('nav b').insertAdjacentHTML('afterend','<a href="#ocean">实习</a>')
 function seaImage(k){const im=new Image();im.src=sea[k];im.alt=seaLabels[k];im.loading='lazy';return im}
@@ -711,8 +753,8 @@ function mountHD(i){
  function attach(){
  if(!v.isConnected)return
  let src=document.getElementById('film'+i).textContent
- v.src=JSON.parse(src)[0]
- if(i!==0&&!reduce.matches){v.muted=true;v.play().catch(()=>{})}
+ v.preload='none';v.src=JSON.parse(src)[0]
+ if(i!==0&&!reduce.matches&&!matchMedia('(pointer: coarse)').matches){v.muted=true;v.play().catch(()=>{})}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else attach()
 }
@@ -806,7 +848,7 @@ panels.forEach((panel,j)=>{
  b.innerHTML='<div class="inserts"></div><div class="flap"><small>0'+(j+1)+'　/　'+(j?'4 个项目':'教育 · 实习')+'</small><strong>'+name+'　<span>↘</span></strong></div>'
  const pocket=b.firstChild
  if(j){
- for(const key of ['mask','lion']){const pic=new Image();pic.alt='';pocket.append(pic);const obs=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){obs.disconnect();pic.src=images[key]}},{rootMargin:'100px'});obs.observe(pocket)}
+ for(const key of ['mask','lion']){const pic=new Image();pic.alt='';pocket.append(pic);const obs=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){obs.disconnect();pic.src='thumbs/'+key+'.webp'}},{rootMargin:'100px'});obs.observe(pocket)}
  }else{
  const paper=document.createElement('div');paper.className='paper';paper.innerHTML='<b>邹彤</b><i></i><i></i><i></i>';pocket.append(paper)
  const photo=document.createElement('div');photo.className='stamp';photo.append(pic(17));pocket.append(photo)
@@ -849,7 +891,7 @@ const intent=[
 '让粒子沿花瓣轮廓流动，保留牡丹的辨识度，也让视线沿着纹样移动。',
 '我正在学习动效设计，尝试通过光晕和回弹区分悬停与按下，让玩家知道点击是否生效。',
 '把奔跑、摆动和眨眼拆成短循环，便于观察停顿长短如何影响动作的重量感。']
-const genres=[['全部作品',Array.from({length:17},(_,i)=>i).filter(i=>i!==8),'#ffcf50','crew'],['交互项目',[0,1],'#ffad96','sketch'],['界面设计',[2,3],'#93d7ff','phones'],['三维设计',[4,5,9,10],'#c1b1ff','doll'],['动效设计',[11,12,13],'#ffb9d8','particle'],['手绘作品',[6,7],'#c0e997','cat']]
+const genres=[['全部作品',portfolioOrder,'#ffcf50','crew'],['交互项目',[0,1],'#ffad96','sketch'],['界面设计',[2,3],'#93d7ff','phones'],['三维设计',[4,5],'#c1b1ff','doll'],['动效设计',[12],'#ffb9d8','particle'],['实习项目',[14,15,16],'#c0e997','cat']]
 filter.remove()
 selection.querySelector('h2').before(Object.assign(document.createElement('small'),{textContent:'03　/　SELECTED WORKS'}))
 const deck=document.createElement('div')
@@ -890,7 +932,7 @@ async function paintRecord(canvas,key,label,color,no,cover){
  const title=(key==='mask'?'五华提线木偶 · 2D 交互游戏':label).replace(' · 角色设定','').replace('海洋互动 · ','').replace(' · ',' ')
  const fs=cover?43:Math.min(39,Math.floor(307/title.length))
  curved(title,139,0,'900 '+fs+'px "Microsoft YaHei",sans-serif',fs*1.09/139,navy)
- const category=cover?no-1:genres.findIndex((g,j)=>j&&g[1].includes(no>8?no:no-1))
+ const category=cover?no-1:genres.findIndex((g,j)=>j&&g[1].includes(portfolioOrder[no-1]))
  const glyphs=[
  'M0 -21 L6 -6 21 0 6 6 0 21 -6 6 -21 0 -6 -6Z',
  'M-17 -19L18 -5L4 1L15 15L8 20L-3 6L-10 18Z',
@@ -958,7 +1000,7 @@ const artwork=['lion','mask','dashboard','app','doll','oct','ipad1','ink','yue',
 for(let i=14;i<17;i++){
  const b=document.createElement('button');b.innerHTML='<figure></figure><span>↗︎</span><b>'+projects[i][0]+'</b><small>海洋互动</small><p>'+projects[i][3]+'</p>';b.onclick=()=>show(i);cards.push(b);grid.append(b)
 }
-cards[8].remove();cards.forEach((el,i)=>{
+cards.forEach((el,i)=>{if(!portfolioOrder.includes(i)){el.remove();return}
  const card=el.matches('.perch')?el.firstChild:el
  if(i<14){
  const p=document.createElement('p');p.textContent=intent[i];card.append(p);if(i===3){card.querySelector('b').innerHTML='Face 美拍<br>粤绣网页设计与电商 UI';p.textContent='从照片编辑、粤绣长页到移动购物，探索不同场景下的信息布局与操作路径。'}
@@ -969,7 +1011,50 @@ cards[8].remove();cards.forEach((el,i)=>{
  f.style.setProperty('--tone',tone);card.classList.add('albumLink')
  card.setAttribute('aria-label','查看'+projects[i][0]+(i===3?'、粤绣网页设计与电商 UI':''))
 })
+for(const i of portfolioOrder)grid.append(cards[i])
+const studies=[
+[7,'纸上手绘','手绘','我用色块、线条和明暗完成醒狮、黑白构成与机械鲸素描。','sketch'],
+[6,'水系精灵','Procreate','我绘制角色草稿、线稿与上色稿，整理正侧背三视图。','ipad1'],
+[9,'玻璃与水','Blender','我调整杯壁折射与水流关键帧，用 Cycles 渲染并合成动画。','glass'],
+[10,'肇庆翕庐','Maya','我搭建屋顶、门窗和庭院，用正交视图校对立面比例。','angleView'],
+[13,'逐帧动画','Flash','我逐帧绘制奔跑、摆动和眨眼等动作，调整停顿和回弹节奏。','anim'],
+[11,'纹样与粒子','TouchDesigner','我提取花瓣和蝴蝶纹样，设计海报并用粒子表现轮廓。','particle']]
+const wall=document.createElement('div');wall.id='practice'
+wall.innerHTML='<h3>其他练习</h3><div class="mosaic"></div>'
+grid.after(wall)
+const practiceDialog=document.createElement('dialog');practiceDialog.id='practiceView'
+practiceDialog.innerHTML='<div><h3></h3><button aria-label="关闭练习">关闭 ×</button></div><div class="studyFrame"></div><div><button>上一张</button><span></span><button>下一张</button></div><b>我做了什么</b><p></p>'
+document.body.append(practiceDialog)
+const [dismiss,prevPractice,nextPractice]=practiceDialog.querySelectorAll('button'),framePractice=practiceDialog.querySelector('.studyFrame')
+dismiss.onclick=()=>practiceDialog.close()
+practiceDialog.onclose=()=>framePractice.replaceChildren()
+practiceDialog.addEventListener('keydown',e=>{if(e.target.tagName==='VIDEO')return;if(e.key==='ArrowRight')nextPractice.click();if(e.key==='ArrowLeft')prevPractice.click()})
+function openPractice([id,title,tool,desc]){
+ const items=projects[id].slice(4).map(([k,t])=>[images[k],t])
+ if(id===9)items.unshift([glassMovie,'玻璃与水'])
+ if(id===11)items.unshift([JSON.parse(document.getElementById('film11').textContent)[0],'动态海报'])
+ practiceDialog.querySelector('h3').textContent=title+' · '+tool
+ practiceDialog.querySelector('p').textContent=desc
+ let pos=0
+ function display(n){
+ pos=(n+items.length)%items.length
+ const [src,label]=items[pos],video=src.endsWith('.mp4'),media=document.createElement(video?'video':'img')
+ if(video){media.playsInline=media.controls=media.muted=media.loop=true;media.autoplay=!reduce.matches}
+ else{media.alt=label;media.onclick=()=>media.classList.toggle('magnify')}
+ media.src=src;framePractice.replaceChildren(media);framePractice.scrollTo(0,0)
+ practiceDialog.querySelector('span').textContent=(pos+1)+' / '+items.length+'　'+label
+ }
+ prevPractice.onclick=()=>display(pos-1);nextPractice.onclick=()=>display(pos+1)
+ practiceDialog.showModal();display(0)
+}
+for(const entry of studies){
+ const [id,title,tool,desc,key]=entry,b=document.createElement('button')
+ b.innerHTML='<img loading="lazy" decoding="async" src="thumbs/'+key+'.webp" alt=""><strong>'+title+'</strong><small>'+tool+([9,11,13].includes(id)?'　▶':'')+'</small>'
+ b.onclick=()=>openPractice(entry);wall.lastChild.append(b)
+}
+
 function makeCases(n){
+ wall.hidden=n!==0
  let [name,ids]=genres[n]
  output.firstChild.textContent=name+'　/　'+ids.length+' 件'
  cards.forEach((el,i)=>{
@@ -980,7 +1065,7 @@ function makeCases(n){
  })
 }
 const waitCD=ms=>new Promise(r=>setTimeout(r,reduce.matches?0:ms))
-function goDeck(){
+function goDeck(){wall.hidden=false;
  deck.hidden=false;grid.hidden=output.hidden=true;chosen=-1;closed=false
  deck.classList.remove('feeding','targeted');slot.replaceChildren()
  cdHint.textContent='点击光碟，或拖入上方托盘'
@@ -1050,7 +1135,7 @@ genres.forEach(([label,ids,color,key],n)=>{
 output.lastChild.onclick=ejectDisc
 deck.querySelector('.face button').onclick=()=>{if(busy)return;closed=deck.classList.toggle('unfold')===false}
 window.addEventListener('blur',()=>endDrag(null,true))
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&story.hidden){if(drag)endDrag(null,true);else ejectDisc()}})
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&story.hidden&&!practiceDialog.open){if(drag)endDrag(null,true);else ejectDisc()}})
 new IntersectionObserver(([e])=>{if(!busy&&!closed&&!drag)deck.classList.toggle('unfold',e.isIntersecting)},{threshold:.08}).observe(deck)
 
 
