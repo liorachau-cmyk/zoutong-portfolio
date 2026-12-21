@@ -515,11 +515,15 @@ const ocean=document.createElement('div');ocean.id='ocean'
 ocean.innerHTML='<div class="oTitle"><div><small>INTERNSHIP　/　2026.09 — 12</small><h2>实习项目·海洋互动 <i>✳︎</i></h2></div><p>深圳海洋互动科技有限公司 · 休闲游戏项目　·　UI 设计实习生<br>角色修型与风格统一、切图与命名规范、多分辨率适配。</p></div><div class="folders"></div>'
 document.querySelector('#work').prepend(ocean)
 document.querySelector('nav b').insertAdjacentHTML('afterend','<a href="#ocean">实习</a>')
-function seaImage(k){const im=new Image();im.src=sea[k];im.alt=seaLabels[k];im.loading='lazy';return im}
+function nearby(el,load){
+ const obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){obs.disconnect();load()}},{rootMargin:'160px'})
+ obs.observe(el)
+}
+function seaImage(k){const im=new Image();im.alt=seaLabels[k];im.decoding='async';nearby(im,()=>{im.src=sea[k]});return im}
 collections.forEach(([title,sub,desc,sets],j)=>{
 const card=document.createElement('div');card.className='folder'
 const button=document.createElement('button');button.innerHTML='<div class="inserts"></div><div class="flap"><small>0'+(j+1)+'　/　'+sets.flatMap(s=>s[1]).length+' 张</small><strong>'+title+'　↗︎</strong></div>'
-for(let k of [[30,28],[55,48],[1,5]][j]){const im=seaImage(k);button.firstChild.append(im);if(k===28){im.hidden=true;source(k).then(({c})=>{im.src=c.toDataURL();im.hidden=false})}}
+for(let k of [[30,28],[55,48],[1,5]][j]){const im=k===28?new Image():seaImage(k);button.firstChild.append(im);if(k===28){im.hidden=true;im.alt=seaLabels[k];nearby(button,()=>source(k).then(({c})=>{im.src=c.toDataURL();im.hidden=false}))}}
 button.onclick=()=>show(galleryStart+j)
 card.append(button,buddy([2,3,1][j],'peek',true));ocean.lastChild.append(card)
 })
@@ -580,8 +584,8 @@ requestAnimationFrame(paint)}
 function poseBar(plates){
 const panel=document.createElement('div');panel.className='poses'
 for(let [sheet,title,frames] of [[27,'客服 · 点头致意',[0,1,0,2,0,8,0]],[31,'鲨鲨 · 钓到鱼啦',[0,1,2,3,4,5,2]],[32,'鲨鲨 · 睡醒伸展',[0,1,2,3,4,7,8]]]){
-let el=document.createElement('button'),canvas=document.createElement('canvas'),cap=document.createElement('span'),img=seaImage(sheet)
-img.loading='eager';canvas.width=canvas.height=330
+let el=document.createElement('button'),canvas=document.createElement('canvas'),cap=document.createElement('span'),img=new Image()
+nearby(canvas,()=>{img.src=sea[sheet]});canvas.width=canvas.height=330
 cap.textContent=title;el.append(canvas,cap);panel.append(el)
 function draw(i){if(!img.naturalWidth)return;let w=img.width/3,h=img.height/3;let c=canvas.getContext('2d');c.fillStyle='white';c.fillRect(0,0,330,330);let col=i%3,row=Math.floor(i/3),xs=sheet===27?[0,1,2,3].map(v=>v*w):[0,119,237,340].map(v=>v*img.width/340),ys=sheet===27?[0,1,2,3].map(v=>v*h):[0,100,201,310].map(v=>v*img.height/310),sw=xs[col+1]-xs[col]-5,sh=ys[row+1]-ys[row]-5,scale=300/Math.max(sw,sh);c.drawImage(img,xs[col]+2,ys[row]+2,sw,sh,165-sw*scale/2,165-sh*scale/2,sw*scale,sh*scale)}
 img.onload=()=>draw(frames[0])
@@ -805,13 +809,15 @@ const cvDialog=document.createElement('dialog')
 cvDialog.id='previewResume'
 cvDialog.innerHTML='<div><b>邹彤 · 个人简历</b><a download="邹彤-个人简历.pdf">下载 PDF ↓</a><button aria-label="关闭简历">关闭 ×</button></div><img alt="邹彤个人简历，点击放大">'
 cvDialog.querySelector('img').onerror=()=>{cvDialog.querySelector('img').alt='预览图加载失败，请点击上方下载 PDF'}
-cvDialog.querySelector('img').onclick=()=>cvDialog.classList.toggle('zoomCV')
+const cvImage=cvDialog.querySelector('img')
+cvImage.onerror=()=>{if(cvImage.src.endsWith('thumbs/resume.webp'))cvImage.src=images.cvPreview}
+cvImage.onclick=()=>{if(cvDialog.classList.toggle('zoomCV'))cvImage.src=images.cvPreview}
 cvDialog.querySelector('a').href=head.querySelector('.pdf').href
 cvDialog.querySelector('button').onclick=()=>cvDialog.close()
 document.body.append(cvDialog)
 for(const link of document.querySelectorAll('a.pdf')){
  link.textContent='浏览简历 ↗︎';link.removeAttribute('download');link.href='#previewResume'
- link.onclick=e=>{e.preventDefault();cvDialog.classList.remove('zoomCV');cvDialog.querySelector('img').src=images.cvPreview;cvDialog.showModal();cvDialog.scrollTop=0;cvDialog.scrollLeft=0}
+ link.onclick=e=>{e.preventDefault();cvDialog.classList.remove('zoomCV');cvImage.src=matchMedia('(max-width:720px)').matches?'thumbs/resume.webp':images.cvPreview;cvDialog.showModal();cvDialog.scrollTop=0;cvDialog.scrollLeft=0}
 }
 
 
@@ -990,7 +996,8 @@ function record(key,label,color,no,cover=false){
  const shell=document.createElement('div');shell.className=key==='crew'?'vinyl':'vinyl matte'
  const c=document.createElement('canvas');c.width=c.height=800;shell.append(c);shell.setAttribute('aria-hidden','true')
  shell.style.backgroundColor=color
- paintRecord(c,key,label,color,no,cover).catch(console.error)
+ const paint=()=>paintRecord(c,key,label,color,no,cover).catch(console.error)
+ if(key==='crew'&&cover){const im=new Image();im.onload=()=>c.getContext('2d').drawImage(im,0,0,800,800);im.onerror=paint;im.src='thumbs/crew.webp'}else paint()
  return shell
 }
 function copyDisc(b){
@@ -1049,8 +1056,8 @@ function openPractice([id,title,tool,desc]){
 }
 for(const entry of studies){
  const [id,title,tool,desc,key]=entry,b=document.createElement('button')
- b.innerHTML='<img loading="lazy" decoding="async" src="thumbs/'+key+'.webp" alt=""><strong>'+title+'</strong><small>'+tool+([9,11,13].includes(id)?'　▶':'')+'</small>'
- b.onclick=()=>openPractice(entry);wall.lastChild.append(b)
+ b.innerHTML='<img loading="lazy" decoding="async" data-src="thumbs/'+key+'.webp" alt=""><strong>'+title+'</strong><small>'+tool+([9,11,13].includes(id)?'　▶':'')+'</small>'
+ nearby(b,()=>{b.firstChild.src=b.firstChild.dataset.src});b.onclick=()=>openPractice(entry);wall.lastChild.append(b)
 }
 
 function makeCases(n){
@@ -1148,8 +1155,12 @@ follower.className='follower';follower.width=follower.height=570
 pilot.append(follower)
 const brush=follower.getContext('2d')
 let movedAt=-2500,prevScroll=scrollY,frameId=0,fall=0,signY=1,startFall=0
+const touchGuide=matchMedia('(pointer:coarse)')
+let lastGuide=-100
 function animateGuide(now){
  frameId=0
+ if(touchGuide.matches&&now-lastGuide<31){refreshGuide();return}
+ lastGuide=now
  const k=captain.skin,original=captain.querySelector('canvas')
  pilot.dataset.role=k
  pilot.classList.toggle('custom',k!==17)
